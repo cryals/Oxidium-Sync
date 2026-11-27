@@ -1,0 +1,16 @@
+target/
+**/target/
+**/*.rs.bk
+*.pdb
+dist/
+site/
+.venv*/
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.secret
+.env
+blobs/
+data/
+node_identity.*
