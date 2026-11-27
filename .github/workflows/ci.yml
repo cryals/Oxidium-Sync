@@ -61,7 +61,7 @@ jobs:
           test "$UID_VAL" = "10001"
 
           DATA_DIR="$(mktemp -d)"
-          trap 'docker rm -f oxidium-ci-smoke >/dev/null 2>&1 || true; rm -rf "$DATA_DIR"' EXIT
+          trap 'docker rm -f oxidium-ci-smoke >/dev/null 2>&1 || true; sudo rm -rf "$DATA_DIR"' EXIT
           chmod 755 "$DATA_DIR"
           sudo chown -R 10001:10001 "$DATA_DIR"
 

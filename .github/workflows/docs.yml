@@ -29,6 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - run: pip install --no-cache-dir mkdocs-material
       - run: mkdocs build --strict --site-dir site
       - uses: actions/upload-pages-artifact@v3
