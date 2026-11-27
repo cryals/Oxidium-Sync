@@ -1,0 +1,18 @@
+sync.example.com {
+    encode gzip zstd
+
+    request_body {
+        max_size 34MB
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+    }
+
+    reverse_proxy oxidium-node:8443 {
+        header_up X-Real-IP {remote_host}
+    }
+}

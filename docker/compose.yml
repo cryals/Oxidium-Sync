@@ -1,0 +1,39 @@
+services:
+  oxidium-node:
+    image: ghcr.io/cryals/oxidium-node:latest
+    container_name: oxidium-node
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${OXIDIUM_NODE_PORT:-8443}:8443"
+    environment:
+      OXIDIUM_NODE_BIND_ADDR: "0.0.0.0:8443"
+      OXIDIUM_NODE_DATA_DIR: "/data"
+      OXIDIUM_NODE_PUBLIC_URL: "${OXIDIUM_NODE_PUBLIC_URL:-http://127.0.0.1:8443}"
+      OXIDIUM_NODE_MAX_BLOB_BYTES: "${OXIDIUM_NODE_MAX_BLOB_BYTES:-33554432}"
+      OXIDIUM_NODE_MAX_VAULT_BYTES: "${OXIDIUM_NODE_MAX_VAULT_BYTES:-268435456}"
+      OXIDIUM_NODE_RETENTION_COUNT: "${OXIDIUM_NODE_RETENTION_COUNT:-1}"
+      OXIDIUM_NODE_SESSION_TTL_SECS: "${OXIDIUM_NODE_SESSION_TTL_SECS:-900}"
+      OXIDIUM_NODE_CHALLENGE_TTL_SECS: "${OXIDIUM_NODE_CHALLENGE_TTL_SECS:-60}"
+      OXIDIUM_NODE_RATE_LIMIT_AUTH_PER_MIN: "${OXIDIUM_NODE_RATE_LIMIT_AUTH_PER_MIN:-20}"
+      OXIDIUM_NODE_RATE_LIMIT_API_PER_MIN: "${OXIDIUM_NODE_RATE_LIMIT_API_PER_MIN:-120}"
+      OXIDIUM_NODE_TRUST_PROXY_HEADERS: "${OXIDIUM_NODE_TRUST_PROXY_HEADERS:-false}"
+      OXIDIUM_NODE_LOG_FORMAT: "${OXIDIUM_NODE_LOG_FORMAT:-json}"
+      RUST_LOG: "${RUST_LOG:-info,oxidium_node=info}"
+    volumes:
+      - oxidium_sync_data:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/oxidium-node", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  oxidium_sync_data:
