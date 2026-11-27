@@ -1,0 +1,38 @@
+/* Oxidium Mono Lavender Material 3 Expressive tokens for MkDocs Material */
+
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #141218;
+  --md-default-fg-color: #E7DFF8;
+  --md-default-fg-color--light: #CAC4D0;
+  --md-primary-fg-color: #7C6FA6;
+  --md-primary-fg-color--light: #9B8EC8;
+  --md-primary-fg-color--dark: #4A4459;
+  --md-primary-bg-color: #141218;
+  --md-accent-fg-color: #D0BCFF;
+  --md-code-bg-color: #1D1B20;
+  --md-typeset-a-color: #D0BCFF;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #FDFBFF;
+  --md-default-fg-color: #1C1B1F;
+  --md-default-fg-color--light: #49454E;
+  --md-primary-fg-color: #65558F;
+  --md-primary-fg-color--light: #7C6FA6;
+  --md-primary-fg-color--dark: #4F378B;
+  --md-primary-bg-color: #FFFFFF;
+  --md-accent-fg-color: #65558F;
+  --md-code-bg-color: #F3EFFA;
+  --md-typeset-a-color: #5B4888;
+}
+
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset pre > code {
+  border-radius: 14px;
+}
+
+.md-typeset table:not([class]) {
+  border-radius: 12px;
+  overflow: hidden;
+}

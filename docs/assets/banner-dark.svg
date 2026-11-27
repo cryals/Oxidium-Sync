@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-label="Oxidium Sync Node">
+  <rect x="1" y="1" width="898" height="238" rx="28" fill="#1D1B20" stroke="#49454E" stroke-width="1.5"/>
+
+  <!-- Subtle M3 tonal expressive shapes on right (flat solid fills only) -->
+  <rect x="560" y="22" width="318" height="196" rx="22" fill="#2B292D"/>
+
+  <!-- Left monogram squircle -->
+  <rect x="34" y="46" width="84" height="84" rx="24" fill="#4F378B"/>
+  <!-- Key + Sync shield geometric icon (flat vector paths) -->
+  <circle cx="67" cy="83" r="14" fill="none" stroke="#EADDFF" stroke-width="5"/>
+  <circle cx="67" cy="83" r="4.5" fill="#EADDFF"/>
+  <path d="M80 83 H102 V93 H95 V88 H89 V93 H82" fill="none" stroke="#EADDFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Eyebrow pill -->
+  <rect x="138" y="42" width="278" height="26" rx="13" fill="#2B292D" stroke="#49454E" stroke-width="1"/>
+  <text x="277" y="59" text-anchor="middle" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.1" fill="#D0BCFF">ZERO-KNOWLEDGE E2EE · OXSYNC-V1</text>
+
+  <!-- Title & Subtitle -->
+  <text x="138" y="106" font-family="Segoe UI, Roboto, -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" fill="#E6E0E9">Oxidium Sync</text>
+  <text x="138" y="135" font-family="Segoe UI, Roboto, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#CAC4D0">Self-hosted E2EE синхронизация · Ed25519 SSH-ключи</text>
+
+  <!-- Bottom metadata strip -->
+  <text x="36" y="196" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11.5" font-weight="600" fill="#CAC4D0">ghcr.io/cryals/oxidium-node  ·  XChaCha20-Poly1305  ·  SQLite CAS</text>
+
+  <!-- Right architectural preview card (Client <-> Node Zero-Knowledge flow) -->
+  <!-- Client node pill -->
+  <rect x="580" y="42" width="118" height="72" rx="16" fill="#1D1B20" stroke="#49454E" stroke-width="1.2"/>
+  <text x="594" y="66" font-family="Segoe UI, Roboto, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#E6E0E9">Oxidium</text>
+  <text x="594" y="84" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10.5" fill="#D0BCFF">sync-vault.key</text>
+  <text x="594" y="100" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#CAC4D0">Ed25519 Priv</text>
+
+  <!-- Node pill -->
+  <rect x="740" y="42" width="118" height="72" rx="16" fill="#1D1B20" stroke="#49454E" stroke-width="1.2"/>
+  <text x="754" y="66" font-family="Segoe UI, Roboto, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#E6E0E9">VPS Node</text>
+  <text x="754" y="84" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10.5" fill="#8ADBB7">OXE1 CAS Blob</text>
+  <text x="754" y="100" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#CAC4D0">Zero-Knowledge</text>
+
+  <!-- Flat bidirectional arrow -->
+  <path d="M703 72 H735 M729 66 L736 72 L729 78" fill="none" stroke="#D0BCFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M735 88 H703 M709 82 L702 88 L709 94" fill="none" stroke="#7C6FA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom security status chips inside preview card -->
+  <rect x="580" y="128" width="134" height="32" rx="16" fill="#1D352B"/>
+  <circle cx="597" cy="144" r="4.5" fill="#5ED2A8"/>
+  <text x="610" y="148" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#8ADBB7">3-Way Merge</text>
+
+  <rect x="722" y="128" width="136" height="32" rx="16" fill="#4A4459"/>
+  <text x="790" y="148" text-anchor="middle" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#E7DFF8">WS Live /v1/ws</text>
+
+  <rect x="580" y="170" width="278" height="30" rx="12" fill="#1D1B20"/>
+  <text x="719" y="189" text-anchor="middle" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10.5" font-weight="600" fill="#CAC4D0">oxsync-v1:eyJ2Ijox... · UID 10001</text>
+</svg>

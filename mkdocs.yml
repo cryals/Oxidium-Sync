@@ -1,0 +1,69 @@
+site_name: Oxidium Sync Node
+site_description: Zero-knowledge E2EE self-hosted sync node for Oxidium with mutual Ed25519 SSH-style authentication.
+site_url: https://cryals.github.io/Oxidium-Sync/
+repo_name: cryals/Oxidium-Sync
+repo_url: https://github.com/cryals/Oxidium-Sync
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Переключить на светлую тему
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Переключить на тёмную тему
+  icon:
+    repo: fontawesome/brands/github
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Обзор: index.md
+  - Быстрый старт: quickstart.md
+  - Сопряжение и ключи: pairing.md
+  - Безопасность и E2EE: security.md
+  - Протокол и API: protocol.md
+  - Справочник CLI: cli.md
+  - Эксплуатация и бэкапы: operations.md

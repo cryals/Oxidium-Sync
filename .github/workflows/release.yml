@@ -1,0 +1,113 @@
+name: Release Docker & Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: cryals/oxidium-node
+
+jobs:
+  docker-ghcr:
+    name: Publish Multi-Arch GHCR Image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  build-linux-x64:
+    name: Build Standalone Binary (Linux x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: node
+      - run: cargo build --manifest-path node/Cargo.toml --release --locked --bin oxidium-node
+      - run: |
+          mkdir -p dist
+          cp node/target/release/oxidium-node dist/
+          tar -C dist -czf "dist/oxidium-node-linux-x86_64.tar.gz" oxidium-node
+          rm dist/oxidium-node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oxidium-node-linux-x86_64
+          path: dist/*.tar.gz
+
+  build-linux-arm64:
+    name: Build Standalone Binary (Linux ARM64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: node
+      - run: cargo build --manifest-path node/Cargo.toml --release --locked --bin oxidium-node
+      - run: |
+          mkdir -p dist
+          cp node/target/release/oxidium-node dist/
+          tar -C dist -czf "dist/oxidium-node-linux-arm64.tar.gz" oxidium-node
+          rm dist/oxidium-node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oxidium-node-linux-arm64
+          path: dist/*.tar.gz
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [docker-ghcr, build-linux-x64, build-linux-arm64]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum oxidium-node-* > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/*
+            docker/compose.yml
+            docker/compose.caddy.yml
+            docker/Caddyfile.example

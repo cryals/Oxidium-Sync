@@ -1,0 +1,130 @@
+name: Oxidium Sync CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  rust-checks:
+    name: Format, Clippy, Test, Audit & Deny
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: node
+      - name: Check formatting
+        run: cargo fmt --manifest-path node/Cargo.toml --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --manifest-path node/Cargo.toml --all-targets -- -D warnings
+      - name: Run full test suite and protocol vector checks
+        run: cargo test --manifest-path node/Cargo.toml
+      - name: Install cargo-audit & cargo-deny
+        run: cargo install --locked cargo-audit cargo-deny
+      - name: Run cargo audit
+        run: cargo audit --file node/Cargo.lock
+      - name: Run cargo deny
+        run: cargo deny --manifest-path node/Cargo.toml check
+
+  docker-verify:
+    name: Docker Build & Hardened Container Smoke Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate Docker Compose manifests
+        run: |
+          docker compose -f docker/compose.yml config >/dev/null
+          docker compose -f docker/compose.caddy.yml config >/dev/null
+      - name: Build production Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: oxidium-node:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Verify non-root UID, CLI workflows & hardened runtime
+        run: |
+          set -euo pipefail
+          UID_VAL="$(docker run --rm --entrypoint id oxidium-node:ci -u)"
+          test "$UID_VAL" = "10001"
+
+          DATA_DIR="$(mktemp -d)"
+          trap 'docker rm -f oxidium-ci-smoke >/dev/null 2>&1 || true; rm -rf "$DATA_DIR"' EXIT
+          chmod 755 "$DATA_DIR"
+          sudo chown -R 10001:10001 "$DATA_DIR"
+
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$DATA_DIR:/data" oxidium-node:ci init
+
+          INVITE_CODE="$(docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$DATA_DIR:/data" -e OXIDIUM_NODE_PUBLIC_URL=https://sync.example.com \
+            oxidium-node:ci invite --ttl 15m --label ci-test)"
+          echo "Generated invite prefix check..."
+          [[ "$INVITE_CODE" == oxsync-v1:* ]]
+
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$DATA_DIR:/data" oxidium-node:ci key list >/dev/null
+
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$DATA_DIR:/data" oxidium-node:ci vault status
+
+          docker run -d --name oxidium-ci-smoke \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -p 127.0.0.1:18443:8443 \
+            -v "$DATA_DIR:/data" \
+            -e OXIDIUM_NODE_LOG_FORMAT=json \
+            oxidium-node:ci serve
+
+          for i in $(seq 1 20); do
+            if docker exec oxidium-ci-smoke /usr/local/bin/oxidium-node healthcheck; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          docker exec oxidium-ci-smoke /usr/local/bin/oxidium-node healthcheck
+          HEADERS="$(curl -fsSI http://127.0.0.1:18443/v1/health)"
+          echo "$HEADERS" | grep -qi "x-content-type-options: nosniff"
+          echo "$HEADERS" | grep -qi "x-frame-options: DENY"
+
+          INFO_JSON="$(curl -fsS http://127.0.0.1:18443/v1/info)"
+          echo "$INFO_JSON" | grep -q '"protocol":"oxsync-v1"'
+          echo "$INFO_JSON" | grep -q '"fingerprint":"SHA256:'
+
+  docs-check:
+    name: MkDocs Strict & SVG Assets Validation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MkDocs Material
+        run: pip install --no-cache-dir mkdocs-material
+      - name: Validate MkDocs strict build
+        run: mkdocs build --strict
+      - name: Validate Flat M3 SVG assets
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          svgs = list(pathlib.Path("docs/assets").rglob("*.svg"))
+          assert svgs, "Expected SVG assets in docs/assets"
+          for p in svgs:
+              text = p.read_text(encoding="utf-8")
+              assert "<linearGradient" not in text and "<radialGradient" not in text, f"Gradient forbidden in {p}"
+              assert "<filter" not in text, f"Filter/glow forbidden in {p}"
+              ET.fromstring(text)
+          print(f"Validated {len(svgs)} Pure Flat M3 SVGs cleanly.")
+          PY
