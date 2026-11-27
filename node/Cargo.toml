@@ -1,0 +1,43 @@
+[package]
+name = "oxidium-node"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/cryals/Oxidium-Sync"
+description = "Zero-knowledge E2EE sync node for Oxidium with mutual Ed25519 SSH-style authentication"
+
+[dependencies]
+anyhow = "1.0.100"
+axum = { version = "0.8.8", features = ["ws"] }
+base64 = "0.22.1"
+chrono = { version = "0.4.44", features = ["serde"] }
+clap = { version = "4.5.32", features = ["derive", "env"] }
+data-encoding = "2.6.0"
+ed25519-dalek = { version = "2.1.1", features = ["rand_core"] }
+hex = "0.4.3"
+hkdf = "0.12.4"
+hmac = "0.12.1"
+rand = "0.8.5"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.140"
+sha2 = "0.10.8"
+subtle = "2.6.1"
+thiserror = "2.0.12"
+tokio = { version = "1.45.0", features = ["full"] }
+toml = "0.8.20"
+tower = "0.5.2"
+tower-http = { version = "0.6.2", features = ["limit", "set-header", "trace"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter", "json"] }
+uuid = { version = "1.16.0", features = ["serde", "v4"] }
+zeroize = { version = "1.8.1", features = ["derive"] }
+
+[dev-dependencies]
+chacha20poly1305 = "0.10.1"
+flate2 = "1.1.1"
+futures-util = "0.3.31"
+reqwest = { version = "0.12.15", default-features = false, features = ["json"] }
+tempfile = "3.19.1"
+tokio-tungstenite = "0.26.2"
